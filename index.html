@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hamza's Novels</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&display=swap');
+
+        :root {
+            --bg: #0A0305;
+            --bg2: #110508;
+            --bg3: #1E0A0E;
+            --crimson: #8B1A1A;
+            --crimson-dark: #6B0F0F;
+            --crimson-light: #A52020;
+            --gold: #C9943A;
+            --gold-light: #DAA520;
+            --gold-pale: #C9A87C;
+            --parchment: #F5E6C8;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Cormorant Garamond', serif;
+            background-color: var(--bg);
+            color: var(--gold-pale);
+            font-weight: 500;
+            letter-spacing: 0.4px;
+        }
+
+        .font-cinzel { font-family: 'Cinzel Decorative', serif; }
+        h1, h2, h3, h4, h5, h6 { font-family: 'Cinzel Decorative', serif; font-weight: 700; letter-spacing: 1px; }
+
+        /* ── Header ── */
+        header {
+            background: linear-gradient(180deg, #000000 0%, rgba(10,3,5,0.97) 100%);
+            border-bottom: 1px solid rgba(139,26,26,0.4);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(8px);
+        }
+
+        .ornament-line {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-top: 0.35rem;
+        }
+        .ornament-line::before,
+        .ornament-line::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--crimson), transparent);
+            max-width: 180px;
+        }
+        .diamond {
+            width: 5px; height: 5px;
+            background: var(--gold);
+            transform: rotate(45deg);
+            flex-shrink: 0;
+        }
+
+        .site-title {
+            font-size: clamp(1.6rem, 4vw, 3rem);
+            background: linear-gradient(135deg, #C9943A 0%, #8B1A1A 45%, #DAA520 75%, #C9943A 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            background-size: 200%;
+            animation: shimmer 7s ease-in-out infinite;
+            filter: drop-shadow(0 0 16px rgba(139,26,26,0.35));
+        }
+        @keyframes shimmer {
+            0%,100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* ── Buttons ── */
+        .btn {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 0.95rem;
+            letter-spacing: 0.5px;
+            padding: 0.45rem 1.1rem;
+            border-radius: 3px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.25s;
+        }
+        .btn-crimson {
+            background: linear-gradient(135deg, var(--crimson), var(--crimson-dark));
+            color: var(--parchment);
+            border-color: rgba(201,148,58,0.25);
+        }
+        .btn-crimson:hover { border-color: rgba(201,148,58,0.55); box-shadow: 0 0 14px rgba(139,26,26,0.5); }
+        .btn-gold-dark {
+            background: linear-gradient(135deg, #7A5C10, #5A4010);
+            color: var(--parchment);
+            border-color: rgba(201,148,58,0.3);
+        }
+        .btn-gold-dark:hover { box-shadow: 0 0 14px rgba(201,148,58,0.35); }
+
+        /* ── Admin Panel ── */
+        .admin-panel {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+            background: var(--bg2);
+            border-bottom: 1px solid rgba(139,26,26,0.25);
+        }
+        .admin-panel.open { max-height: 1100px; }
+
+        .form-input {
+            width: 100%;
+            padding: 0.55rem 0.9rem;
+            border-radius: 3px;
+            background: var(--bg3);
+            border: 1px solid rgba(139,26,26,0.45);
+            color: var(--parchment);
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-input:focus { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(201,148,58,0.12); }
+        .form-label { display: block; margin-bottom: 0.35rem; font-size: 0.9rem; color: var(--gold-pale); }
+
+        /* ── Section ── */
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+        }
+        .section-header h2 { font-size: 1.35rem; color: var(--gold); white-space: nowrap; }
+        .section-rule { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(139,26,26,0.6), transparent); }
+
+        /* ── Novel Cards ── */
+        .novel-card {
+            position: relative;
+            height: 370px;
+            border-radius: 5px;
+            overflow: hidden;
+            perspective: 1000px;
+            border: 1px solid rgba(139,26,26,0.3);
+            background: var(--bg2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+        .novel-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 16px 48px rgba(139,26,26,0.35), 0 0 0 1px rgba(201,148,58,0.28);
+            border-color: rgba(201,148,58,0.38);
+        }
+        .novel-card:hover .novel-cover { transform: rotateY(180deg); }
+        .novel-card:hover .novel-intro { transform: rotateY(0deg); opacity: 1; }
+
+        .novel-cover {
+            width: 100%; height: 100%;
+            backface-visibility: hidden;
+            transition: transform 0.65s cubic-bezier(0.4,0,0.2,1);
+            transform-style: preserve-3d;
+        }
+        .novel-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .novel-cover-info {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            padding: 1.1rem 1rem 0.9rem;
+            background: linear-gradient(to top, rgba(5,1,2,0.96) 0%, rgba(5,1,2,0.55) 65%, transparent 100%);
+        }
+        .novel-cover-info h3 { color: var(--parchment); font-size: 1.05rem; margin-bottom: 0.15rem; }
+        .novel-cover-info p { color: var(--gold); font-size: 0.88rem; font-style: italic; }
+
+        .novel-intro {
+            position: absolute; inset: 0;
+            backface-visibility: hidden;
+            transform: rotateY(180deg);
+            opacity: 0;
+            transition: all 0.65s cubic-bezier(0.4,0,0.2,1);
+            overflow-y: auto;
+            padding: 1.3rem 1.1rem 5rem;
+            background: linear-gradient(160deg, #110508 0%, #0A0305 100%);
+            scrollbar-width: thin;
+            scrollbar-color: var(--crimson) transparent;
+        }
+        .novel-intro h3 {
+            color: var(--gold); font-size: 1.05rem;
+            margin-bottom: 0.7rem; padding-bottom: 0.5rem;
+            border-bottom: 1px solid rgba(139,26,26,0.35);
+        }
+        .novel-intro p { color: var(--gold-pale); font-size: 0.95rem; line-height: 1.75; }
+
+        .intro-actions {
+            position: absolute; bottom: 1rem; left: 1.1rem; right: 1.1rem;
+            display: flex; gap: 0.5rem;
+        }
+        .btn-read {
+            flex: 1; text-align: center; text-decoration: none;
+            background: linear-gradient(135deg, var(--crimson), var(--crimson-dark));
+            color: var(--parchment); padding: 0.5rem 0.8rem;
+            border-radius: 3px; font-family: 'Cormorant Garamond', serif;
+            font-size: 0.93rem; border: 1px solid rgba(201,148,58,0.2);
+            transition: all 0.2s;
+        }
+        .btn-read:hover { background: linear-gradient(135deg, var(--crimson-light), var(--crimson)); box-shadow: 0 0 10px rgba(139,26,26,0.5); }
+        .btn-dl {
+            text-decoration: none; color: var(--gold);
+            background: rgba(139,26,26,0.25); padding: 0.5rem 0.8rem;
+            border-radius: 3px; border: 1px solid rgba(139,26,26,0.4);
+            transition: background 0.2s;
+        }
+        .btn-dl:hover { background: rgba(139,26,26,0.45); }
+
+        /* ── Footer ── */
+        footer {
+            background: linear-gradient(180deg, rgba(10,3,5,0.98) 0%, #000 100%);
+            border-top: 1px solid rgba(139,26,26,0.3);
+            padding: 3rem 0 2rem;
+        }
+        footer a { color: var(--gold-pale); text-decoration: none; transition: color 0.2s; }
+        footer a:hover { color: var(--gold); }
+
+        /* ── Modals ── */
+        .modal-overlay {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.83);
+            backdrop-filter: blur(5px);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 500;
+        }
+        .modal-box {
+            background: linear-gradient(160deg, #130609 0%, #0A0305 100%);
+            border: 1px solid rgba(139,26,26,0.55);
+            border-radius: 6px; padding: 2rem;
+            max-width: 430px; width: 90%;
+            box-shadow: 0 0 60px rgba(139,26,26,0.28), 0 0 120px rgba(139,26,26,0.1);
+            animation: popIn 0.28s ease;
+        }
+        @keyframes popIn {
+            from { opacity:0; transform:scale(0.94) translateY(8px); }
+            to   { opacity:1; transform:scale(1) translateY(0); }
+        }
+        .modal-head {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 1.5rem; padding-bottom: 0.9rem;
+            border-bottom: 1px solid rgba(139,26,26,0.3);
+        }
+        .modal-head h3 { font-size: 1.4rem; color: var(--gold); }
+        .modal-close { background: none; border: none; color: var(--crimson); font-size: 1rem; cursor: pointer; transition: color 0.2s; padding: 0.2rem 0.4rem; }
+        .modal-close:hover { color: var(--gold); }
+
+        /* ── Scrollbar ── */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--crimson); border-radius: 4px; }
+
+        @media (max-width: 640px) {
+            .novel-card { height: 290px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+    <div class="container mx-auto px-5 py-5 relative flex items-center justify-center">
+        <div class="text-center">
+            <h1 class="site-title font-cinzel">Hamza's Novels</h1>
+            <div class="ornament-line justify-center">
+                <div class="diamond"></div>
+                <span style="color: var(--gold-light); font-style:italic; font-size:0.85rem; letter-spacing:2px;">Collection of Best Own Stories</span>
+                <div class="diamond"></div>
+            </div>
+        </div>
+        <div style="position:absolute; right:1.25rem; top:50%; transform:translateY(-50%); display:flex; gap:0.5rem;">
+            <button id="adminToggle" class="btn btn-gold-dark hidden"><i class="fas fa-lock" style="margin-right:0.4rem;"></i>Admin</button>
+            <button id="loginBtn" class="btn btn-crimson"><i class="fas fa-sign-in-alt" style="margin-right:0.4rem;"></i>Login</button>
+        </div>
+    </div>
+</header>
+
+<!-- ADMIN PANEL -->
+<div id="adminPanel" class="admin-panel">
+    <div class="container mx-auto px-5 py-7">
+        <h2 style="font-size:1.2rem; color:var(--gold); margin-bottom:1.2rem;">✦ Add New Novel</h2>
+        <form id="novelForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div><label class="form-label">Title</label><input type="text" id="novelTitle" class="form-input" required></div>
+            <div><label class="form-label">Author</label><input type="text" id="novelAuthor" class="form-input" required></div>
+            <div class="md:col-span-2"><label class="form-label">Introduction</label><textarea id="novelIntro" rows="4" class="form-input" style="resize:vertical;" required></textarea></div>
+            <div><label class="form-label">Cover Image</label><input type="file" id="novelCover" accept="image/*" class="form-input" style="padding:0.35rem;" required></div>
+            <div><label class="form-label">PDF URL</label><input type="url" id="novelPdf" class="form-input" placeholder="https://example.com/novel.pdf" required></div>
+            <div style="display:flex; align-items:flex-end;"><button type="submit" class="btn btn-crimson"><i class="fas fa-plus-circle" style="margin-right:0.4rem;"></i>Publish Novel</button></div>
+        </form>
+    </div>
+</div>
+
+<!-- MAIN -->
+<main class="container mx-auto px-5 py-12" style="min-height:80vh;">
+    <section>
+        <div class="section-header">
+            <h2 class="font-cinzel">Novels Collection</h2>
+            <div class="section-rule"></div>
+            <span style="color:var(--gold-light); font-style:italic; font-size:0.85rem; white-space:nowrap;">Hover to explore</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+            <!-- cards injected here -->
+        </div>
+    </section>
+</main>
+
+<!-- FOOTER -->
+<footer>
+    <div class="container mx-auto px-5">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-9">
+            <div>
+                <h3 style="font-size:1.15rem; color:var(--gold); margin-bottom:0.75rem;">Hamza's Novels</h3>
+                <p style="color:rgba(201,168,124,0.65); line-height:1.75; font-size:0.95rem;">Original stories crafted to touch your heart and stir your soul.</p>
+            </div>
+            <div>
+                <h3 style="font-size:1.15rem; color:var(--gold); margin-bottom:0.75rem;">Quick Links</h3>
+                <ul style="list-style:none; display:flex; flex-direction:column; gap:0.5rem; font-size:0.93rem;">
+                    <li><a href="#">Home</a></li>
+                    <li><a href="#">Novels</a></li>
+                    <li><a href="#">About</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3 style="font-size:1.15rem; color:var(--gold); margin-bottom:0.75rem;">Contact</h3>
+                <p style="display:flex; align-items:center; gap:0.7rem; font-size:0.93rem;"><i class="fas fa-envelope" style="color:var(--gold);"></i> info@urdunovels.com</p>
+                <p style="display:flex; align-items:center; gap:0.7rem; font-size:0.93rem; margin-top:0.5rem;"><i class="fas fa-phone" style="color:var(--gold);"></i> +92 300 1234567</p>
+            </div>
+        </div>
+        <div style="height:1px; background:linear-gradient(90deg,transparent,rgba(139,26,26,0.45),transparent); margin:2rem 0 1.2rem;"></div>
+        <p style="text-align:center; font-size:0.87rem; color:rgba(201,168,124,0.45);">© 2025 Hamza's Novels. All rights reserved.</p>
+    </div>
+</footer>
+
+<!-- LOGIN MODAL -->
+<div id="loginModal" class="modal-overlay hidden">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h3 class="font-cinzel">Login</h3>
+            <button id="closeModal" class="modal-close"><i class="fas fa-times"></i></button>
+        </div>
+        <form id="loginForm">
+            <div style="margin-bottom:1rem;"><label class="form-label">Email</label><input type="email" id="username" class="form-input" required></div>
+            <div style="margin-bottom:1.4rem;"><label class="form-label">Password</label><input type="password" id="password" class="form-input" required></div>
+            <button type="submit" class="btn btn-crimson" style="width:100%; justify-content:center; display:flex; align-items:center; gap:0.5rem; padding:0.6rem;"><i class="fas fa-sign-in-alt"></i> Login</button>
+            <p style="text-align:center; font-size:0.9rem; margin-top:1rem; color:var(--gold-pale);">Don't have an account? <a href="#" id="showSignup" style="color:var(--gold);">Sign up</a></p>
+        </form>
+    </div>
+</div>
+
+<!-- SIGNUP MODAL -->
+<div id="signupModal" class="modal-overlay hidden">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h3 class="font-cinzel">Sign Up</h3>
+            <button id="closeSignupModal" class="modal-close"><i class="fas fa-times"></i></button>
+        </div>
+        <form id="signupForm">
+            <div style="margin-bottom:1rem;"><label class="form-label">Email</label><input type="email" id="signupEmail" class="form-input" required></div>
+            <div style="margin-bottom:1rem;"><label class="form-label">Password</label><input type="password" id="signupPassword" class="form-input" required></div>
+            <div style="margin-bottom:1.4rem;"><label class="form-label">Confirm Password</label><input type="password" id="confirmPassword" class="form-input" required></div>
+            <button type="submit" class="btn btn-crimson" style="width:100%; justify-content:center; display:flex; align-items:center; gap:0.5rem; padding:0.6rem;"><i class="fas fa-user-plus"></i> Sign Up</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    let isAdmin = false, isSuperAdmin = false;
+
+    function addDeleteButton(card, title) {
+        if (!isAdmin) return;
+        const btn = document.createElement('button');
+        btn.style.cssText = 'position:absolute;top:8px;right:8px;background:#7A0000;color:#F5E6C8;border:none;width:30px;height:30px;border-radius:50%;z-index:20;cursor:pointer;font-size:0.7rem;transition:background 0.2s;';
+        btn.innerHTML = '<i class="fas fa-trash"></i>';
+        btn.title = 'Delete';
+        btn.onmouseover = () => btn.style.background = '#5A0000';
+        btn.onmouseout = () => btn.style.background = '#7A0000';
+        btn.addEventListener('click', e => {
+            e.stopPropagation();
+            if (confirm(`Delete "${title}"?`)) {
+                const novels = JSON.parse(localStorage.getItem('novels') || '[]').filter(n => n.title !== title);
+                localStorage.setItem('novels', JSON.stringify(novels));
+                card.remove();
+            }
+        });
+        card.appendChild(btn);
+    }
+
+    function loadNovels() {
+        const saved = localStorage.getItem('novels');
+        if (saved) JSON.parse(saved).forEach(n => addNovel(n.title, n.author, n.intro, n.coverUrl, n.pdfUrl));
+    }
+
+    document.addEventListener('DOMContentLoaded', loadNovels);
+
+    document.getElementById('adminToggle').addEventListener('click', () =>
+        document.getElementById('adminPanel').classList.toggle('open'));
+
+    document.getElementById('loginBtn').addEventListener('click', () =>
+        document.getElementById('loginModal').classList.remove('hidden'));
+
+    document.getElementById('closeModal').addEventListener('click', () =>
+        document.getElementById('loginModal').classList.add('hidden'));
+
+    document.getElementById('closeSignupModal').addEventListener('click', () =>
+        document.getElementById('signupModal').classList.add('hidden'));
+
+    document.getElementById('showSignup').addEventListener('click', e => {
+        e.preventDefault();
+        document.getElementById('loginModal').classList.add('hidden');
+        document.getElementById('signupModal').classList.remove('hidden');
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const u = document.getElementById('username').value;
+        const p = document.getElementById('password').value;
+        if (u === 'zeeshanut911@gmail.com' && p === 'assassinscreed2') {
+            isAdmin = true; isSuperAdmin = true;
+            document.getElementById('adminToggle').classList.remove('hidden');
+            document.getElementById('loginBtn').classList.add('hidden');
+            document.getElementById('loginModal').classList.add('hidden');
+            alert('Successfully logged in as admin! You have full admin privileges.');
+            document.querySelectorAll('.novel-card').forEach(c => addDeleteButton(c, c.querySelector('h3').textContent));
+        } else { alert('Invalid email or password!'); }
+    });
+
+    document.getElementById('signupForm').addEventListener('submit', e => {
+        e.preventDefault();
+        if (document.getElementById('signupPassword').value !== document.getElementById('confirmPassword').value) {
+            alert('Passwords do not match!'); return;
+        }
+        alert('Account created successfully! You can now login.');
+        document.getElementById('signupModal').classList.add('hidden');
+        document.getElementById('loginModal').classList.remove('hidden');
+    });
+
+    document.getElementById('novelForm').addEventListener('submit', e => {
+        e.preventDefault();
+        if (!isAdmin) { alert('Only admins can publish novels.'); return; }
+        const coverInput = document.getElementById('novelCover');
+        if (coverInput.files.length > 0 && !isSuperAdmin) { alert('Only main admin can upload images.'); return; }
+        const title = document.getElementById('novelTitle').value;
+        const author = document.getElementById('novelAuthor').value;
+        const intro = document.getElementById('novelIntro').value;
+        const cover = coverInput.files[0];
+        const pdfUrl = document.getElementById('novelPdf').value;
+        const coverUrl = cover ? URL.createObjectURL(cover) : 'https://via.placeholder.com/300x450/1E0A0E/C9943A?text=Novel';
+        const novels = JSON.parse(localStorage.getItem('novels') || '[]');
+        novels.unshift({ title, author, intro, coverUrl, pdfUrl });
+        localStorage.setItem('novels', JSON.stringify(novels));
+        addNovel(title, author, intro, coverUrl, pdfUrl);
+        e.target.reset();
+        alert('Novel published successfully!');
+    });
+
+    function addNovel(title, author, intro, coverUrl, pdfUrl) {
+        const container = document.querySelector('.grid.grid-cols-1.sm\\:grid-cols-2.md\\:grid-cols-3.lg\\:grid-cols-4.gap-5');
+        if (Array.from(container.children).some(c => c.querySelector('h3')?.textContent === title)) return;
+        const card = document.createElement('div');
+        card.className = 'novel-card';
+        card.innerHTML = `
+            <div class="novel-cover">
+                <img src="${coverUrl}" alt="${title}">
+                <div class="novel-cover-info">
+                    <h3>${title}</h3>
+                    <p>By ${author}</p>
+                </div>
+            </div>
+            <div class="novel-intro">
+                <h3>${title}</h3>
+                <p>${intro}</p>
+                <div class="intro-actions">
+                    <a href="${pdfUrl}" target="_blank" class="btn-read"><i class="fas fa-book-open" style="margin-right:0.4rem;"></i>Read</a>
+                    <a href="${pdfUrl}" download target="_blank" class="btn-dl"><i class="fas fa-download"></i></a>
+                </div>
+            </div>`;
+        if (isAdmin) addDeleteButton(card, title);
+        container.prepend(card);
+    }
+</script>
+</body>
+</html>
